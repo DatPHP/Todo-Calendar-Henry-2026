@@ -1,0 +1,5 @@
+{
+  "name": "Todo Calendar App",
+  "description": "A full-stack Todo list application with calendar integration, JWT authentication, and PostgreSQL database.",
+  "requestFramePermissions": []
+}
