@@ -42,9 +42,11 @@ export default function TodoItem({ todo, onToggle, onDelete, onEdit }: TodoItemP
         >
           {isCompleted ? <CheckCircle2 size={24} /> : <Circle size={24} />}
         </button>
-        <span className={cn(
-          "text-zinc-100 transition-all",
-          isCompleted && "text-zinc-500 line-through"
+        <span 
+          onClick={() => onToggle(todo.id, isCompleted ? 'not_completed' : 'completed')}
+          className={cn(
+          "text-zinc-100 transition-all cursor-pointer hover:text-emerald-400",
+          isCompleted && "text-zinc-500 line-through hover:text-zinc-400"
         )}>
           {todo.content}
         </span>

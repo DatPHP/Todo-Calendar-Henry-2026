@@ -1,5 +1,7 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 import { useUser } from './lib/api.ts';
 import Home from './pages/Home.tsx';
 import Login from './pages/Login.tsx';
@@ -47,6 +49,7 @@ function PublicRoute({ children }: { children: React.ReactNode }) {
 export default function App() {
   return (
     <Router>
+      <ToastContainer position="bottom-right" theme="dark" aria-label="Notifications" />
       <Routes>
         <Route
           path="/"

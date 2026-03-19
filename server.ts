@@ -153,10 +153,9 @@ async function startServer() {
     
     const where: any = { userId };
     if (date) {
-      const startOfDay = new Date(date as string);
-      startOfDay.setHours(0, 0, 0, 0);
-      const endOfDay = new Date(date as string);
-      endOfDay.setHours(23, 59, 59, 999);
+      const [year, month, day] = (date as string).split('-').map(Number);
+      const startOfDay = new Date(Date.UTC(year, month - 1, day, 0, 0, 0, 0));
+      const endOfDay = new Date(Date.UTC(year, month - 1, day, 23, 59, 59, 999));
       where.date = {
         gte: startOfDay,
         lte: endOfDay,

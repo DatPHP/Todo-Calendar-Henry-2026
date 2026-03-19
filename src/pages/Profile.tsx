@@ -4,6 +4,7 @@ import { User, Mail, Calendar, Lock, Loader2, AlertCircle, CheckCircle2, ArrowLe
 import { motion } from 'motion/react';
 import { useUser } from '../lib/api.ts';
 import { format } from 'date-fns';
+import { toast } from 'react-toastify';
 
 export default function Profile() {
   const { user, isLoading, mutate } = useUser();
@@ -15,10 +16,6 @@ export default function Profile() {
   
   const [profileLoading, setProfileLoading] = useState(false);
   const [passwordLoading, setPasswordLoading] = useState(false);
-  const [profileError, setProfileError] = useState('');
-  const [passwordError, setPasswordError] = useState('');
-  const [profileSuccess, setProfileSuccess] = useState('');
-  const [passwordSuccess, setPasswordSuccess] = useState('');
   
   const navigate = useNavigate();
 
@@ -34,8 +31,6 @@ export default function Profile() {
   const handleUpdateProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     setProfileLoading(true);
-    setProfileError('');
-    setProfileSuccess('');
 
     try {
       const res = await fetch('/api/auth/profile', {
@@ -47,10 +42,10 @@ export default function Profile() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to update profile');
 
-      setProfileSuccess('Profile updated successfully!');
+      toast.success('Profile updated successfully!');
       mutate();
     } catch (err: any) {
-      setProfileError(err.message);
+      toast.error(err.message);
     } finally {
       setProfileLoading(false);
     }
@@ -59,13 +54,11 @@ export default function Profile() {
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (newPassword !== confirmPassword) {
-      setPasswordError('Passwords do not match');
+      toast.error('Passwords do not match');
       return;
     }
 
     setPasswordLoading(true);
-    setPasswordError('');
-    setPasswordSuccess('');
 
     try {
       const res = await fetch('/api/auth/change-password', {
@@ -77,12 +70,12 @@ export default function Profile() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to change password');
 
-      setPasswordSuccess('Password changed successfully!');
+      toast.success('Password changed successfully!');
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
     } catch (err: any) {
-      setPasswordError(err.message);
+      toast.error(err.message);
     } finally {
       setPasswordLoading(false);
     }
@@ -128,19 +121,6 @@ export default function Profile() {
           </div>
 
           <form onSubmit={handleUpdateProfile} className="space-y-4">
-            {profileError && (
-              <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-xl flex items-center space-x-2 text-red-500 text-sm">
-                <AlertCircle size={18} />
-                <span>{profileError}</span>
-              </div>
-            )}
-            {profileSuccess && (
-              <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-xl flex items-center space-x-2 text-emerald-500 text-sm">
-                <CheckCircle2 size={18} />
-                <span>{profileSuccess}</span>
-              </div>
-            )}
-
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-zinc-400 mb-1.5">Full Name</label>
@@ -210,19 +190,6 @@ export default function Profile() {
           </div>
 
           <form onSubmit={handleChangePassword} className="space-y-4">
-            {passwordError && (
-              <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-xl flex items-center space-x-2 text-red-500 text-sm">
-                <AlertCircle size={18} />
-                <span>{passwordError}</span>
-              </div>
-            )}
-            {passwordSuccess && (
-              <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-xl flex items-center space-x-2 text-emerald-500 text-sm">
-                <CheckCircle2 size={18} />
-                <span>{passwordSuccess}</span>
-              </div>
-            )}
-
             <div className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-zinc-400 mb-1.5">Current Password</label>
