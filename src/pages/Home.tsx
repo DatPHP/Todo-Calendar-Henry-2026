@@ -7,7 +7,6 @@ import { useUser, useTodos } from '../lib/api.ts';
 import Calendar from '../components/Calendar.tsx';
 import TodoItem from '../components/TodoItem.tsx';
 import TodoForm from '../components/TodoForm.tsx';
-import { toast } from 'react-toastify';
 
 export default function Home() {
   const { user, isLoading: userLoading } = useUser();
@@ -39,13 +38,9 @@ export default function Home() {
         mutate();
         setShowForm(false);
         setEditingTodo(null);
-        toast.success(isUpdate ? 'Task updated!' : 'Task created!');
-      } else {
-        toast.error('Failed to save task');
       }
     } catch (err) {
       console.error('Failed to save todo:', err);
-      toast.error('Failed to save task');
     }
   };
 
@@ -53,15 +48,9 @@ export default function Home() {
     if (!confirm('Are you sure you want to delete this todo?')) return;
     try {
       const res = await fetch(`/api/todos/${id}`, { method: 'DELETE' });
-      if (res.ok) {
-        mutate();
-        toast.success('Task deleted!');
-      } else {
-        toast.error('Failed to delete task');
-      }
+      if (res.ok) mutate();
     } catch (err) {
       console.error('Failed to delete todo:', err);
-      toast.error('Failed to delete task');
     }
   };
 
@@ -72,14 +61,9 @@ export default function Home() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status }),
       });
-      if (res.ok) {
-        mutate();
-      } else {
-        toast.error('Failed to update status');
-      }
+      if (res.ok) mutate();
     } catch (err) {
       console.error('Failed to toggle todo:', err);
-      toast.error('Failed to update status');
     }
   };
 
@@ -176,8 +160,7 @@ export default function Home() {
                     onToggle={handleToggle}
                     onDelete={handleDelete}
                     onEdit={(t) => {
-                      const [year, month, day] = t.date.split('T')[0].split('-').map(Number);
-                      setEditingTodo({ ...t, date: new Date(year, month - 1, day) });
+                      setEditingTodo(t);
                       setShowForm(true);
                     }}
                   />
@@ -210,7 +193,7 @@ export default function Home() {
       <AnimatePresence>
         {showForm && (
           <TodoForm
-            initialData={editingTodo ? editingTodo : { content: '', date: selectedDate, status: 'not_completed' }}
+            initialData={editingTodo ? { ...editingTodo, date: new Date(editingTodo.date) } : { content: '', date: selectedDate, status: 'not_completed' }}
             onSubmit={handleCreateOrUpdate}
             onCancel={() => {
               setShowForm(false);

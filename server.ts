@@ -12,8 +12,9 @@ const __dirname = path.dirname(__filename);
 
 const JWT_SECRET = new TextEncoder().encode(process.env.JWT_SECRET || 'fallback-secret-key-change-me');
 
-const app = express();
-const PORT = Number(process.env.PORT) || 3000;
+async function startServer() {
+  const app = express();
+  const PORT = 3000;
 
   app.use(express.json());
   app.use(cookieParser());
@@ -152,9 +153,10 @@ const PORT = Number(process.env.PORT) || 3000;
     
     const where: any = { userId };
     if (date) {
-      const [year, month, day] = (date as string).split('-').map(Number);
-      const startOfDay = new Date(Date.UTC(year, month - 1, day, 0, 0, 0, 0));
-      const endOfDay = new Date(Date.UTC(year, month - 1, day, 23, 59, 59, 999));
+      const startOfDay = new Date(date as string);
+      startOfDay.setHours(0, 0, 0, 0);
+      const endOfDay = new Date(date as string);
+      endOfDay.setHours(23, 59, 59, 999);
       where.date = {
         gte: startOfDay,
         lte: endOfDay,
@@ -169,13 +171,15 @@ const PORT = Number(process.env.PORT) || 3000;
   });
 
   app.post('/api/todos', authenticate, async (req: any, res) => {
-    const { content, date } = req.body;
+    const { content, date, priority, type } = req.body;
     const userId = req.user.id;
     try {
       const todo = await prisma.todo.create({
         data: {
           content,
           date: new Date(date),
+          priority: priority || 'Medium',
+          type: type || 'Work',
           userId,
         },
       });
@@ -187,13 +191,19 @@ const PORT = Number(process.env.PORT) || 3000;
 
   app.put('/api/todos/:id', authenticate, async (req: any, res) => {
     const { id } = req.params;
-    const { content, date, status } = req.body;
+    const { content, date, status, priority, type } = req.body;
     const userId = req.user.id;
 
     try {
       const todo = await prisma.todo.update({
         where: { id, userId },
-        data: { content, date: date ? new Date(date) : undefined, status },
+        data: { 
+          content, 
+          date: date ? new Date(date) : undefined, 
+          status,
+          priority,
+          type
+        },
       });
       res.json(todo);
     } catch (err) {
@@ -216,27 +226,22 @@ const PORT = Number(process.env.PORT) || 3000;
   // --- Vite / Static Assets ---
 
   if (process.env.NODE_ENV !== 'production') {
-    createViteServer({
+    const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
-    }).then((vite) => {
-      app.use(vite.middlewares);
-      app.listen(PORT, '0.0.0.0', () => {
-        console.log(`Server running on http://localhost:${PORT}`);
-      });
     });
+    app.use(vite.middlewares);
   } else {
     const distPath = path.join(process.cwd(), 'dist');
     app.use(express.static(distPath));
     app.get('*', (req, res) => {
       res.sendFile(path.join(distPath, 'index.html'));
     });
-
-    if (!process.env.VERCEL) {
-      app.listen(PORT, '0.0.0.0', () => {
-        console.log(`Server running on http://localhost:${PORT}`);
-      });
-    }
   }
 
-export default app;
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Server running on http://localhost:${PORT}`);
+  });
+}
+
+startServer();

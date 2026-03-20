@@ -8,6 +8,8 @@ interface TodoFormProps {
     content: string;
     date: Date;
     status: string;
+    priority?: string;
+    type?: string;
   };
   onSubmit: (data: any) => void;
   onCancel: () => void;
@@ -17,6 +19,8 @@ export default function TodoForm({ initialData, onSubmit, onCancel }: TodoFormPr
   const [content, setContent] = useState(initialData?.content || '');
   const [date, setDate] = useState(initialData ? format(initialData.date, 'yyyy-MM-dd') : format(new Date(), 'yyyy-MM-dd'));
   const [status, setStatus] = useState(initialData?.status || 'not_completed');
+  const [priority, setPriority] = useState(initialData?.priority || 'Medium');
+  const [type, setType] = useState(initialData?.type || 'Work');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -25,13 +29,15 @@ export default function TodoForm({ initialData, onSubmit, onCancel }: TodoFormPr
       id: initialData?.id,
       content,
       date: new Date(date),
-      status
+      status,
+      priority,
+      type
     });
   };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-      <div className="w-full max-w-md bg-zinc-950 border border-zinc-800 rounded-2xl shadow-2xl overflow-hidden">
+      <div className="w-full max-w-md bg-zinc-950 border border-zinc-800 rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-800">
           <h3 className="text-lg font-semibold text-zinc-100">
             {initialData ? 'Edit Todo' : 'New Todo'}
@@ -54,14 +60,43 @@ export default function TodoForm({ initialData, onSubmit, onCancel }: TodoFormPr
             />
           </div>
 
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-zinc-400 mb-1.5">Date</label>
+              <input
+                type="date"
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-2.5 text-zinc-100 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-zinc-400 mb-1.5">Priority</label>
+              <select
+                value={priority}
+                onChange={(e) => setPriority(e.target.value)}
+                className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-2.5 text-zinc-100 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all outline-none"
+              >
+                <option value="Low">Low</option>
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+              </select>
+            </div>
+          </div>
+
           <div>
-            <label className="block text-sm font-medium text-zinc-400 mb-1.5">Date</label>
-            <input
-              type="date"
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
+            <label className="block text-sm font-medium text-zinc-400 mb-1.5">Type</label>
+            <select
+              value={type}
+              onChange={(e) => setType(e.target.value)}
               className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-2.5 text-zinc-100 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all outline-none"
-            />
+            >
+              <option value="Work">Work</option>
+              <option value="Study">Study</option>
+              <option value="Chores">Chores</option>
+              <option value="Leisure">Leisure</option>
+            </select>
           </div>
 
           {initialData && (
